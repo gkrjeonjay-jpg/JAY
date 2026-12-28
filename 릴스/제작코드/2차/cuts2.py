@@ -3,8 +3,7 @@
 C=[
 # 훅
 (0.00,'NP_v001',.3,None,'cut','in'),
-(0.80,'BlivAe2gjWZ_i001',None,(140,40,620),'zoom','in'),
-(1.31,'NP_v001',2.4,(130,300,500),'cut','in'),
+(1.31,'BlivAe2gjWZ_i001',None,(140,40,620),'cut','in'),
 (2.50,'BjuGIBbgXsJ_i001',None,(0,0,759),'zoom','in'),
 # INTRO
 (3.63,'DXwkCsIjYPr_i003',None,(366,0,1074),'whip','in'),
@@ -21,7 +20,8 @@ C=[
 (15.88,'NOMA_v001',0.0,None,'whip','in'),
 (16.85,'NOMA_v001',11.2,None,'zoom','in'),
 (17.65,'NOMA_v001',8.8,None,'dis','in'),
-(18.69,'C3nUR8mtpxy_i001',None,(60,880,517),'zoom','in'),
+(18.69,'NOMA_v001',1.2,None,'zoom','in'),
+(19.35,'NOMA_v001',5.95,None,'dis','in'),
 (19.99,'NOMA_v001',7.97,None,'zoom','in'),
 (20.69,'NOMA_v001',14.2,None,'dis','in'),
 (21.38,'NOMA_v001',19.2,None,'zoom','in'),
@@ -37,8 +37,8 @@ C=[
 (32.46,'DLsJhhzMjZ0_v006',5.0,214,'dis','in'),
 (34.17,'BkAKN83gzF5_i001',None,(200,0,759),'zoom','in'),
 (34.97,'DQuFVhfjd6A_v018',.8,40,'zoom','in'),
-(36.17,'C-7i9bbsCGA_i001',None,(150,150,870),'dis','r'),
-(37.60,'C6OXaOTsLQy_i003',None,(330,60,979),'zoom','in'),
+(36.17,'SAUS_i001',None,(105,0,562),'dis','in'),
+(37.60,'SAUS_i002',None,(400,0,1012),'zoom','in'),
 (38.52,'DVJfgUeDYEF_v005',3.6,120,'dis','in'),
 # CULTURE
 (40.03,'DDzU6LZM-yy_i001',None,(250,0,1012),'whip','in'),
@@ -77,7 +77,7 @@ C=[
 (80.70,'DXwkCsIjYPr_i003',None,(100,0,1074),'dis','r'),
 (82.45,'Ch9xlYhs4bS_i004',None,(0,0,1012),'dis','in'),
 (83.62,'NP_v001',4.4,(90,220,600),'zoom','in'),
-(84.85,'C-7i9bbsCGA_i001',None,(80,560,690),'zoom','in'),
+(84.85,'SAUS_i003',None,(0,0,1012),'zoom','in'),
 ]
 # 위 표와 아래 칸 시작은 1차 녹음 기준 시각이고, 새 녹음 시간표로 옮겨 쓴다
 from timing import M,LINES,VOICE

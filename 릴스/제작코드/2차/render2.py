@@ -70,7 +70,7 @@ def dot(im,x,y,r,al=1):
     if r<1: return
     q=Image.new('L',(200*2,200*2),0); ImageDraw.Draw(q).ellipse((200-2*r,200-2*r,200+2*r,200+2*r),fill=255); t=np.asarray(q.resize((200,200),1),np.float32)[...,None]/255*al
     x,y=int(x)-100,int(y)-100; t=t[:,max(0,-x):]; x=max(0,x); R=im[y:y+200,x:x+t.shape[1]]; R*=1-t; R+=np.array([255,75,31],np.float32)*t
-DT,DR,MX,MY=2.0,34,76,399 # 점이 보이는 시간, 반지름, 칸 이름 앞 자리
+DT,DR,MX,MY=2.0,24,76,399 # 점이 보이는 시간, 반지름, 칸 이름 앞 자리
 def ring(im,x,y,r,al,w):
     n=int(r+w+3); g=np.mgrid[-n:n,-n:n]; d=np.hypot(g[0],g[1]); t=(np.clip(w/2+.5-abs(d-r),0,1)*al)[...,None]; x,y=int(x),int(y); y0,x0=max(0,y-n),max(0,x-n)
     R=im[y0:y+n,x0:x+n]; t=t[y0-y+n:y0-y+n+R.shape[0],x0-x+n:x0-x+n+R.shape[1]]; R*=1-t; R+=np.array([255,75,31],np.float32)*t
@@ -102,7 +102,7 @@ def frame(f):
         q,x,y=act; fl=io(max(0,min(1,(q-(DT-.4))/.4)))
         for w0 in (.1,.32,1.0):
             w=(q-w0)/.7
-            if 0<w<1: ring(im,x,y,DR+68*ease(w),.85*(1-w),6)
+            if 0<w<1: ring(im,x,y,DR+48*ease(w),.85*(1-w),5)
         dot(im,x+(MX-x)*fl,y+(MY-y)*fl-60*np.sin(np.pi*fl),(DR+(12.2-DR)*fl)*(back(min(1,q/.25)) if q<.25 else 1))
     for n,(s,e,_) in enumerate(SUB):
         if round(s*F)<=f<round(e*F): u=min(1,(f-round(s*F)+1)/3); lay(im,f'sub{n:02d}',u,10*(1-u))
