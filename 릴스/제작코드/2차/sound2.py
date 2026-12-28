@@ -4,7 +4,7 @@ from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
 S='/tmp/claude-0/s/484875878920/scratchpad/'; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cuts2 import *
-R=48000; BAR=2.395; OFF=-.08; B=BAR/4; random.seed(4)
+R=48000; OFF=-.08; BAR=(M(86.14)-OFF)/37; B=BAR/4; random.seed(4)
 ev=[]
 def note(ch,p,t,d,v):
     t+=random.uniform(0,.008); 
@@ -15,32 +15,32 @@ sw=.62 # 살짝 스윙
 def at(k,b): 
     i=int(b*2)/2; return OFF+k*BAR+(int(i)+(sw if i%1 else 0))*B
 MEL={0:[(0,72,1),(1.5,76,.5),(2,79,1.5)],1:[(0,77,1),(2,76,.5),(2.5,72,1)],2:[(.5,74,.5),(1,77,1),(2.5,81,1)],3:[(0,79,1.5),(2,76,1)],4:[(0,81,1),(1.5,77,.5),(2,74,1.5)],5:[(0,79,1),(2,76,1.5)],6:[(.5,77,.5),(1,74,1),(2.5,70,1)],7:[(0,72,2)]}
-for k in range(36):
-    t=OFF+k*BAR; ch,bs=CH[k%8]
-    sec=sum(t>=s[0]-.6 for s in SEC); brk=k==31; hist=sec==2; full=sec in(1,3,4) or k>=32; buzz=sec==5 and k<31
+for k in range(37):
+    t=OFF+k*BAR; q=(k+7)%8; ch,bs=CH[q]
+    sec=sum(t>=s[0]-.6 for s in SEC); brk=k==32; hist=sec==2; full=sec in(1,3,4) or k>=33; buzz=sec==5 and k<32
     # 전자피아노 화음
     for b,l,v in ([(0,3.6,46)] if hist or brk else [(0,1.2,54),(1.5,.8,44),(3,.7,42)] if not buzz else [(0,.5,50),(2.5,.4,42)]):
         for j,p in enumerate(ch): note(0,p,at(k,b)+j*.007,l*B,v-j*2)
     if hist: # 기타 분산화음
         for j,b in enumerate((0,.5,1,1.5,2,2.5,3,3.5)): note(2,(ch+[ch[1]+12,ch[2]+12,ch[1]+12])[j]+(0 if j else -0),at(k,b),B*1.2,56)
     if not brk:
-        for b,p,l in ([(0,bs,1.4),(1.5,bs+12 if bs<38 else bs-5,.4),(2,bs+7 if bs<39 else bs-5,1.2),(3.5,CH[(k+1)%8][1]+(1 if k%2 else -1),.4)] if not hist else [(0,bs,2.6),(3,bs+7 if bs<39 else bs-5,.8)]): note(1,p,at(k,b),l*B,78 if not hist else 66)
+        for b,p,l in ([(0,bs,1.4),(1.5,bs+12 if bs<38 else bs-5,.4),(2,bs+7 if bs<39 else bs-5,1.2),(3.5,CH[(q+1)%8][1]+(1 if k%2 else -1),.4)] if not hist else [(0,bs,2.6),(3,bs+7 if bs<39 else bs-5,.8)]): note(1,p,at(k,b),l*B,78 if not hist else 66)
         for b in ((0,2) if not hist else (0,)): note(9,36,at(k,b),.1,64)
         if not hist:
             note(9,36,at(k,2.5),.1,46)
             for b in (1,3): note(9,37 if buzz else 38,at(k,b),.1,54); 
-            if sec==4 or k>=32: [note(9,39,at(k,b),.1,34) for b in (1,3)]
+            if sec==4 or k>=33: [note(9,39,at(k,b),.1,34) for b in (1,3)]
         for b in np.arange(0,4,.5): note(9,42 if not hist else 70,at(k,b),.05,(40 if b%1==0 else 28))
-        if k%8==7: [note(9,p,at(k,b),.1,46) for b,p in ((3,48),(3.5,45))]
+        if q==7 and k: [note(9,p,at(k,b),.1,46) for b,p in ((3,48),(3.5,45))]
     else: note(9,42,at(k,0),.05,30)
-    if (full and k%16 not in (3,4)) or k>=32:
-        for b,p,l in MEL[k%8]: note(3,p,at(k,b),l*B,56)
-    if k in(12,17,32): note(9,49,at(k,0),1,50)
-t=OFF+36*BAR
+    if (full and k%16 not in (4,5)) or k>=33:
+        for b,p,l in MEL[q]: note(3,p,at(k,b),l*B,56)
+    if k in(12,17,33): note(9,49,at(k,0),1,50)
+t=OFF+37*BAR
 for j,p in enumerate([41,53,57,60,64,67]): note(0,p,t+j*.02,3.1,46)
 for j,(b,p) in enumerate(((1,72),(2,76),(3,79))): note(3,p,t+b*B,2,40)
-for j,p in enumerate([53,57,60,64,67,72]): note(0,p,89.15+j*.05,2.0,44)
-note(3,84,89.5,1.8,36)
+for j,p in enumerate([53,57,60,64,67,72]): note(0,p,M(89.15)+j*.05,2.0,44)
+note(3,84,M(89.5),1.8,36)
 def vlq(n):
     o=[n&127]; n>>=7
     while n: o.insert(0,(n&127)|128); n>>=7
@@ -83,22 +83,35 @@ def jar(): t=tt(.35); return sum(g*np.sin(2*np.pi*f*t)*np.exp(-t*d) for f,g,d in
 def tick(): t=tt(.03); return np.sin(2*np.pi*1500*t)*np.exp(-t*220)
 for i,c in enumerate(C):
     if c[4]=='whip': put(whoosh(.45),c[0]-.24,.34,(-1)**i*.3)
-    if c[4]=='up': put(whoosh(.34,700,5000),c[0]-.18,.17,(-1)**i*.3)
+    if c[4]=='dis' and i%5==0: put(whoosh(.4,300,1400),c[0]-.2,.08)
     if c[4]=='zoom' and i%2==0: put(whoosh(.26,300,1600),c[0]-.13,.11)
 put(shutter(),.03,.5); put(shutter(),1.33,.5)
 for s in SEC: put(pop(430),s[0]+.12,.32); put(ding(1318.5),s[0]+.16,.07)
 DOT=[(11.1,),(25.0,),(31.6,),(48.75,)]
-for d in DOT: put(pop(640),d[0],.3)
-for s in (45.9,47.72,50.2): put(jar(),s,.12)
-for s in (65.75,66.45,67.28,68.62): put(shutter(),s,.46)
-for k in range(3): put(tick(),69.7+k*.09,.2)      # 폰 켜기
-put(riser(.62),75.92,.2); put(boom(),76.56,.62); put(ding(1046.5),76.58,.1)
-put(whoosh(.5,3000,400),85.9,.2)
-put(pop(500),89.25,.3)
+for d in DOT: put(pop(640),M(d[0]),.3); put(ding(1568),M(d[0])+.1,.05)
+for s in (45.9,47.72,50.2): put(jar(),M(s),.12)
+for s in (65.75,66.45,67.28,68.62): put(shutter(),M(s),.46)
+for k in range(3): put(tick(),M(69.7)+k*.09,.2)      # 폰 켜기
+put(riser(.62),M(76.56)-.64,.2); put(boom(),M(76.56),.62); put(ding(1046.5),M(76.56)+.02,.1)
+put(whoosh(.5,3000,400),M(86.14)-.24,.2)
+put(pop(500),M(89.25),.3)
 fx=fx[:N]
 def rd(p): 
     b=subprocess.check_output(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','1','-ar',str(R),'-']); return np.frombuffer(b,'f4').astype(float)
-v=rd('/home/user/JAY/녹음/릴리베이커리_녹음_원래속도.mp3'); v=np.pad(v,(0,max(0,N-len(v))))[:N]
+old=rd('/home/user/JAY/녹음/릴리베이커리_녹음_원래속도.mp3'); v=np.zeros(N+R)
+rm=lambda x: np.sqrt((x[abs(x)>np.percentile(abs(x),70)]**2).mean())
+def spec(x): # 말하는 구간의 1/3옥타브 평균
+    fr=np.lib.stride_tricks.sliding_window_view(x,4096)[::2048]; e=(fr**2).mean(1); P=(abs(np.fft.rfft(fr[e>e.max()*.02]*np.hanning(4096)))**2).mean(0); q=np.fft.rfftfreq(4096,1/R); c=100*2**(np.arange(0,20)/3)
+    return c,np.array([10*np.log10(P[(q>=x/1.12)&(q<x*1.12)].mean()+1e-20) for x in c])
+def match(x): # 1차 목소리와 음색, 크기를 맞춤
+    c,A=spec(old); _,X=spec(x); g=A-X; g-=np.median(g); g=np.convolve(np.pad(g,1,'edge'),[.25,.5,.25],'valid').clip(-5,5); print('음색 보정 dB',g.round(1))
+    q=np.fft.rfftfreq(2048,1/R); h=np.fft.irfft(10**(np.interp(np.log(q+1),np.log(c),g)/20)); h=np.roll(h,1024)*np.hanning(2048); y=fftconvolve(x,h)[1024:1024+len(x)]
+    y*=rm(old)/rm(y); p=abs(old).max(); k=.7*p; o=abs(y)>k; y[o]=np.sign(y[o])*(k+(p-k)*np.tanh((abs(y[o])-k)/(p-k))); return y
+for f,a,b,o in VOICE:
+    x=match(rd(f)) if f else old; x=x[round(a*R):round(b*R)].copy(); w=int(.012*R)
+    if o>0: x[:w]*=np.linspace(0,1,w)
+    x[-w:]*=np.linspace(1,0,w); i=round(o*R); x=x[:len(v)-i]; v[i:i+len(x)]+=x
+v=v[:N]
 rms=lambda x: np.sqrt((x**2).mean()); act=abs(v)>.02; vr=np.sqrt((v[act]**2).mean())
 env=lo(abs(v),6); env=np.clip(env/np.percentile(env,80),0,1); duck=1-.45*lo(env,3).clip(0,1)
 bg=m*(vr*.30/rms(m))*duck[:,None]

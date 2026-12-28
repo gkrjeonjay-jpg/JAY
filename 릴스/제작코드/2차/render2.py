@@ -23,7 +23,7 @@ class Clip:
                 s.k+=1; s.im=Image.frombytes('RGB',(W,H),b)
         u=min(1,max(0,(f-s.a+HN)/(s.n+2*HN))); im=s.im; w,h=im.size; amt=.05 if s.v else .10
         z={'in':1+amt*u,'out':1+amt*(1-u),'l':1.12,'r':1.12,'sign':1.12+.63*io(min(1,max(0,(u-.08)/.5)))}[s.mv]
-        z*=1+.05*max(0,1-(f-s.a)/9)**3 if f>=s.a else 1.05  # 컷이 들어올 때 살짝 밀려와 자리 잡음
+        z*=1+.02*max(0,1-(f-s.a)/14)**3 if f>=s.a else 1.02  # 컷이 들어올 때 살짝 밀려와 자리 잡음
         z*=ex; cw,chh=w/z,h/z; cx=(w-cw)/2; cy=(h-chh)/2
         if s.mv in 'lr': cx=(w-cw)*((1-u) if s.mv=='l' else u)
         if s.mv=='sign': cx=(w-cw)*.21; cy=(h-chh)*.9
@@ -33,7 +33,7 @@ def blur(a,n,ax): # 움직임 흐림
     if n<3: return a
     c=np.cumsum(np.concatenate([np.repeat(np.take(a,[0],ax),n,ax),a],ax),ax,dtype=np.float32)
     s1=[slice(None)]*3; s2=[slice(None)]*3; s1[ax]=slice(n,None); s2[ax]=slice(0,-n); return (c[tuple(s1)]-c[tuple(s2)])/n
-D={'cut':0,'dis':3,'zoom':2,'whip':4,'up':3} # 컷 앞뒤 프레임 수
+D={'cut':0,'dis':5,'zoom':4,'whip':5} # 컷 앞뒤 프레임 수
 _c={}
 def clip(i):
     if i not in _c:
@@ -51,7 +51,7 @@ def base(f):
     ty=C[j][4]; d=D[ty]; u=(f-span(j)[0]+d+.5)/(2*d)
     if ty=='dis': u=io(u); return clip(j-1).get(f)*(1-u)+clip(j).get(f)*u
     if ty=='zoom':
-        A=clip(j-1).get(f,1+.10*u); X=clip(j).get(f,1+.12*(1-u)); u=io(u); return A*(1-u)+X*u
+        A=clip(j-1).get(f,1+.06*u); X=clip(j).get(f,1+.06*(1-u)); u=io(u); return A*(1-u)+X*u
     ax=1 if ty=='whip' else 0; N=W if ax else H; e=io(u); s=int(N*e); v=N*6*u*(1-u)/(2*d)
     A=clip(j-1).get(f); X=clip(j).get(f); o=np.concatenate([np.take(A,range(s,N),ax),np.take(X,range(0,s),ax)],ax); return blur(o,v*.8,ax)
 _o={}
@@ -65,7 +65,7 @@ def lay(im,k,al=1,dy=0,sc=1):
     if sc!=1:
         h,w=a.shape[:2]; nw,nh=max(1,round(w*sc)),max(1,round(h*sc)); a=np.asarray(Image.fromarray(a.astype(np.uint8)).resize((nw,nh),2),np.float32); y+=(h-nh)//2; x+=(w-nw)//2
     y+=round(dy); y0=max(0,y); a=a[y0-y:H-y]; x0=max(0,x); a=a[:,x0-x:W-x]; t=a[...,3:]/255*al; r=im[y0:y0+a.shape[0],x0:x0+a.shape[1]]; r*=1-t; r+=a[...,:3]*t
-DOTS=json.load(open('v2/dots.json')) if os.path.exists('v2/dots.json') else []
+DOTS=[(M(s),0,x,y) for s,_,x,y in json.load(open('v2/dots.json'))]
 def dot(im,x,y,r,al=1):
     if r<1: return
     q=Image.new('L',(200*2,200*2),0); ImageDraw.Draw(q).ellipse((200-2*r,200-2*r,200+2*r,200+2*r),fill=255); t=np.asarray(q.resize((200,200),1),np.float32)[...,None]/255*al
@@ -88,8 +88,8 @@ def frame(f):
         if t>END-.25: im=im*max(0,(END-t)/.25)+np.array([30,30,30],np.float32)*(1-max(0,(END-t)/.25))
         return im,g
     g=base(f); im=g.copy(); lay(im,'shade')
-    if 76.56<=t<78.3:
-        lay(im,'num'); u=min(1,(t-76.56)/.27); lay(im,'num2',min(1,u*2),0,.55+.45*back(u))
+    if M(76.56)<=t<M(78.3):
+        lay(im,'num'); u=min(1,(t-M(76.56))/.27); lay(im,'num2',min(1,u*2),0,.55+.45*back(u))
     lay(im,'title')
     k=[n for n,s in enumerate(SEC) if t>=s[0]]
     if k: n=k[-1]; u=min(1,(t-SEC[n][0])/.25); lay(im,f'sec{n}',u,14*(1-ease(u)))
@@ -124,4 +124,4 @@ if __name__=='__main__':
     with PX(4) as p: print(list(p.map(part,[(k,a,b) for k,(a,b) in enumerate(zip(cut,cut[1:]))])))
     for x,nm in (('a','자막있음'),('g','자막없음')):
         open(f'v2/{x}.txt','w').write(''.join(f"file 'seg/{x}{k:02d}.mp4'\n" for k in range(len(cut)-1)))
-        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'v2/{x}.txt','-i','v2/final.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',f'{OUT}릴리베이커리_새틀1차_{nm}.mp4'],check=True)
+        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'v2/{x}.txt','-i','v2/final.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',f'{OUT}릴리베이커리_새틀2차확인_{nm}.mp4'],check=True)
