@@ -66,7 +66,7 @@ C=[
 (65.68,'Ch9xlYhs4bS_i004',None,(340,0,1012),'zoom','l'),
 (67.21,'Cza2CBQsi0a_v005',1.6,150,'cut','in'),
 (68.58,'Ch9xlYhs4bS_v006',.4,0,'cut','in'),
-(69.62,'Df9uyNPjQR3_i009',None,(700,500,1900),'up','in'),
+(69.62,'Df9uyNPjQR3_i009',None,(700,230,1900),'up','in'),
 (70.86,'DI3uZ9tszV8_v013',2.6,120,'zoom','in'),
 (72.33,'NP_v001',3.4,None,'dis','in'),
 (73.58,'Cza2CBQsi0a_v005',3.4,107,'zoom','in'),
