@@ -1,4 +1,4 @@
-"""릴스 틀 제안 4차: 질문형 표지, 기획 노트, A 각주형 중간 표시, 주황 점, 텍스트 로고."""
+"""릴스 틀 제안 5차: 질문형 표지, 기획 노트, A 각주형 중간 표시, 주황 점, 텍스트 로고."""
 import sys,os,base64,subprocess,re
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import importlib; m=importlib.import_module('틀비교')
@@ -6,8 +6,8 @@ from PIL import ImageFont
 K='#1E1E1E';G='#6B6B6B';P='#F4F1EA';O='#FF4B1F'
 def tw(t,s,f='S700'): return ImageFont.truetype(f'fonts/{f}.ttf',s).getlength(t)
 # 피그마 '7_릴스 중간 표시' A 각주형 캡처를 재서 옮긴 치수(1080 기준)
-def band(t): # 가이드: 베이지 띠, 가운데, y1290, 높이 112, 62px
-    w=tw(t,62)+80; return f'<rect x="{540-w/2:.0f}" y="1290" width="{w:.0f}" height="112" fill="{P}"/>'+m.T(540,1367,62,t,K,a='middle')
+def band(t): # 가이드: 베이지 띠, 가운데, y1400(가이드 1290에서 내림), 높이 112, 62px
+    w=tw(t,62)+80; return f'<rect x="{540-w/2:.0f}" y="1400" width="{w:.0f}" height="112" fill="{P}"/>'+m.T(540,1477,62,t,K,a='middle')
 def head(mark): # 고정 제목, 얇은 선, 주황 점과 번호
     b=m.T(64,343,50,m.TITLE)+f'<rect x="64" y="381" width="852" height="3" fill="{P}" fill-opacity=".5"/>'
     if mark:
@@ -15,7 +15,7 @@ def head(mark): # 고정 제목, 얇은 선, 주황 점과 번호
         b+=f'<circle cx="80" cy="437" r="17" fill="{O}"/>'+(m.T(116,455,50,n)+m.T(204,455,50,t) if n else m.T(116,455,50,t))
     return b
 def cover(im,y):
-    b=m.img(m.b64(im))+m.grad(0,545,.6)+m.T(64,381,34,'* QUESTION')+m.T(1016,381,34,'LILLE BAKERY',w=400,a='end')
+    b=m.img(m.b64(im))+m.grad(0,545,.6)+f'<g transform="translate(334 335) scale(.78)">{m.LOGO}</g>'
     for i,(t,c) in enumerate((('사진 좀 그만',P),('찍어 달라는 카페',O))):
         b+=f'<rect x="64" y="{y+168*i}" width="{tw(t,124)+56:.0f}" height="168" fill="{c}"/>'+m.T(92,y+126+168*i,124,t,K)
     return b
@@ -39,10 +39,17 @@ F=[('훅','제목과 선만, 번호 없음',lambda:frame('NP_v001',.3,None,'사�
 ('05 BUZZ','주황 큰 숫자는 여기만',lambda:frame('NP_v001',4,None,'577만 뷰가 나와요',to,num='577만')),
 ('사심 한 줄','가운데 텍스트 로고로 끝',lambda:END)]
 W,H=3200,3480
-o=m.T(120,150,30,'사심 릴스 틀 제안 4차',O)+m.T(120,250,84,'질문형 표지 + 기획 노트, A 각주형',K)
-sign=m.crop(m.src('NP_v001',.3),(115,320,527),1080,1920)
-o+=m.svg(cover(sign,1205),120,340,600)+m.T(120,1470,42,'표지. 안내문',K)+m.T(120,1524,30,'안내문을 키우고 띠를 아래로 옮김',G,400)
-L=[('고정 제목','표지와 같은 문장. 왼쪽 위, 아래에 얇은 선 하나'),('중간 표시: A 각주형','영어 이름. INTRO, HISTORY, PRODUCT, CULTURE, BUZZ'),('하단 자막 띠','베이지 띠 한 줄, 가운데, 12자 안쪽. 62px'),('주황 점','자세히 볼 곳에 한 화면에 하나씩. 지름 120px에서 70px로'),('큰 숫자','577만에서 한 번만'),('끝 화면','위 틀 없이 사심 한 줄과 텍스트 로고, 모두 가운데')]
+o=m.T(120,150,30,'사심 릴스 틀 제안 5차',O)+m.T(120,250,84,'질문형 표지 + 기획 노트, A 각주형',K)
+sign=m.crop(m.src('NP_v001',.3),(146,337,465),1080,1920)
+# 띠 밖으로 삐져나온 글자 조각을 옆 종이 결로 덮는다: (대상 x,y,w,h, 가져올 x,y)
+from PIL import Image,ImageChops,ImageDraw,ImageFilter
+edge=Image.new('L',sign.size,0); ImageDraw.Draw(edge).polygon([(120,0),(1080,0),(1080,1498),(120,1846)],fill=255) # 종이 아랫변 위쪽만
+for x,y,w,h,sx,sy in ((735,1370,110,150,735,1180),(280,1610,200,130,150,1050),(440,1610,200,120,150,900)):
+    k=Image.new('L',(w,h),0); ImageDraw.Draw(k).rectangle((14,14,w-14,h-14),fill=255); k=k.filter(ImageFilter.GaussianBlur(7))
+    k=ImageChops.multiply(k,edge.crop((x,y,x+w,y+h)).filter(ImageFilter.GaussianBlur(1.5)))
+    sign.paste(sign.crop((sx,sy,sx+w,sy+h)),(x,y),k)
+o+=m.svg(cover(sign,1310),120,340,600)+m.T(120,1470,42,'표지. 안내문',K)+m.T(120,1524,30,'위에 사심 로고, 띠는 더 아래로',G,400)
+L=[('고정 제목','표지와 같은 문장. 왼쪽 위, 아래에 얇은 선 하나'),('중간 표시: A 각주형','영어 이름. INTRO, HISTORY, PRODUCT, CULTURE, BUZZ'),('하단 자막 띠','베이지 띠 한 줄, 가운데. 110px 아래로 옮김'),('주황 점','자세히 볼 곳에 한 화면에 하나씩. 지름 120px에서 70px로'),('큰 숫자','577만에서 한 번만'),('끝 화면','위 틀 없이 사심 한 줄과 텍스트 로고, 모두 가운데')]
 o+=m.T(860,400,54,'화면 부품',K)
 for i,(a,b) in enumerate(L): o+=m.T(860,520+i*165,42,a,O)+m.T(860,580+i*165,38,b,K,400)
 for i,(a,d,f) in enumerate(F):
