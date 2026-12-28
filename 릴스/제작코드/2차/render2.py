@@ -124,4 +124,4 @@ if __name__=='__main__':
     with PX(4) as p: print(list(p.map(part,[(k,a,b) for k,(a,b) in enumerate(zip(cut,cut[1:]))])))
     for x,nm in (('a','자막있음'),('g','자막없음')):
         open(f'v2/{x}.txt','w').write(''.join(f"file 'seg/{x}{k:02d}.mp4'\n" for k in range(len(cut)-1)))
-        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'v2/{x}.txt','-i','v2/final.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',f'{OUT}릴리베이커리_새틀2차확인_{nm}.mp4'],check=True)
+        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'v2/{x}.txt','-i','v2/final.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',f'{OUT}릴리베이커리_완성본_{nm}.mp4'],check=True)
