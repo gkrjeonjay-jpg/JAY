@@ -7,8 +7,8 @@ from cuts2 import *
 K='#1E1E1E';P='#F4F1EA';O='#FF4B1F'
 def tw(t,s): return ImageFont.truetype(f'fonts/S700.ttf',s).getlength(t)
 def band(t):
-    w=tw(t,62)+80; assert w<=952,(t,w)
-    return f'<rect x="{540-w/2:.0f}" y="1400" width="{w:.0f}" height="112" fill="{P}"/>'+m.T(540,1477,62,t,K,a='middle')
+    w=tw(t,46)+60; assert w<=952,(t,w)
+    return f'<rect x="{540-w/2:.0f}" y="1462" width="{w:.0f}" height="84" fill="{P}"/>'+m.T(540,1520,46,t,K,a='middle')
 L=json.load(open('lines.json'))
 SPLIT={'사진 좀 그만/찍어 달라는 카페가 있어요.':['사진 좀 그만','찍어 달라는 카페가 있어요'],
 '국내에서도 바이럴된/베이커리예요.':['국내에서도 바이럴된','베이커리예요'],'빵 굽는 게/다 내려다보여요.':['빵 굽는 게','다 내려다보여요'],
@@ -24,10 +24,10 @@ for i,l in enumerate(L):
     ps=SPLIT.get(l['text'],[l['text'].replace('/',' ')]); syl=[len(re.sub(r'[^가-힣0-9]','',p)) for p in ps]; t=s
     for p,n in zip(ps,syl):
         d=(e-s)*n/sum(syl); SUB.append((t,t+d,p.rstrip('.,') )); t+=d
-line=f'<rect x="64" y="381" width="852" height="3" fill="{P}" fill-opacity=".5"/>'
-A={'shade':'<rect width="1080" height="1920" fill="#000" fill-opacity=".1"/>'+m.grad(0,720,.65),'title':m.T(64,343,50,m.TITLE)+line,
+line=f'<rect x="64" y="358" width="620" height="3" fill="{P}" fill-opacity=".5"/>'
+A={'shade':'<rect width="1080" height="1920" fill="#000" fill-opacity=".1"/>'+m.grad(0,720,.65),'title':m.T(64,332,36,m.TITLE)+line,
 'num':'<rect width="1080" height="1920" fill="#000" fill-opacity=".42"/>','num2':m.T(540,960,250,'577만',a='middle',c=O,w=900)}
-for n,(s,a,b) in enumerate(SEC): A[f'sec{n}']=f'<circle cx="80" cy="437" r="17" fill="{O}"/>'+m.T(116,455,50,a)+m.T(204,455,50,b)
+for n,(s,a,b) in enumerate(SEC): A[f'sec{n}']=m.T(101,412,36,a)+m.T(165,412,36,b)
 for n,(s,e,t) in enumerate(SUB): A[f'sub{n:02d}']=band(t)
 for i,t in enumerate(('아, 그리고 사심은','아직 안 유명해요.','팔로우 좀요.')): A[f'end{i}']=m.T(540,720+126*i,84,t,P,400,'middle','R')
 A['logo']=f'<g transform="translate(302.4 1290) scale(.9)">{m.LOGO}</g>'

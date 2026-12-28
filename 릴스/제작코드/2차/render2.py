@@ -69,7 +69,11 @@ DOTS=json.load(open('v2/dots.json')) if os.path.exists('v2/dots.json') else []
 def dot(im,x,y,r,al=1):
     if r<1: return
     q=Image.new('L',(200*2,200*2),0); ImageDraw.Draw(q).ellipse((200-2*r,200-2*r,200+2*r,200+2*r),fill=255); t=np.asarray(q.resize((200,200),1),np.float32)[...,None]/255*al
-    x,y=int(x)-100,int(y)-100; R=im[y:y+200,x:x+200]; R*=1-t; R+=np.array([255,75,31],np.float32)*t
+    x,y=int(x)-100,int(y)-100; t=t[:,max(0,-x):]; x=max(0,x); R=im[y:y+200,x:x+t.shape[1]]; R*=1-t; R+=np.array([255,75,31],np.float32)*t
+DT,DR,MX,MY=2.0,34,76,399 # 점이 보이는 시간, 반지름, 칸 이름 앞 자리
+def ring(im,x,y,r,al,w):
+    n=int(r+w+3); g=np.mgrid[-n:n,-n:n]; d=np.hypot(g[0],g[1]); t=(np.clip(w/2+.5-abs(d-r),0,1)*al)[...,None]; x,y=int(x),int(y); y0,x0=max(0,y-n),max(0,x-n)
+    R=im[y0:y+n,x0:x+n]; t=t[y0-y+n:y0-y+n+R.shape[0],x0-x+n:x0-x+n+R.shape[1]]; R*=1-t; R+=np.array([255,75,31],np.float32)*t
 def back(u): c=1.7; return 1+(c+1)*(u-1)**3+c*(u-1)**2
 def frame(f):
     t=f/F
@@ -89,8 +93,17 @@ def frame(f):
     lay(im,'title')
     k=[n for n,s in enumerate(SEC) if t>=s[0]]
     if k: n=k[-1]; u=min(1,(t-SEC[n][0])/.25); lay(im,f'sec{n}',u,14*(1-ease(u)))
-    for s,e,x,y in DOTS:
-        if s<=t<e: u=min(1,(t-s)/.22); v=min(1,(e-t)/.1); dot(im,x,y,35*back(u)*v)
+    # 주황 점: 톡 나타나 물결이 퍼지고, 머문 뒤 칸 이름 앞 점으로 날아간다
+    act=next(((t-s,x,y) for s,_,x,y in DOTS if s<=t<s+DT),None); lnd=next((t-s-DT for s,*_ in DOTS if 0<=t-s-DT<.35),None)
+    if k and act is None:
+        u=min(1,(t-SEC[k[-1]][0])/.25); dot(im,MX,MY,12.2*back(u)*(1+.5*(1-lnd/.35) if lnd is not None else 1))
+        if lnd is not None: ring(im,MX,MY,14+18*ease(lnd/.35),.7*(1-lnd/.35),4)
+    if act:
+        q,x,y=act; fl=io(max(0,min(1,(q-(DT-.4))/.4)))
+        for w0 in (.1,.32,1.0):
+            w=(q-w0)/.7
+            if 0<w<1: ring(im,x,y,DR+68*ease(w),.85*(1-w),6)
+        dot(im,x+(MX-x)*fl,y+(MY-y)*fl-60*np.sin(np.pi*fl),(DR+(12.2-DR)*fl)*(back(min(1,q/.25)) if q<.25 else 1))
     for n,(s,e,_) in enumerate(SUB):
         if round(s*F)<=f<round(e*F): u=min(1,(f-round(s*F)+1)/3); lay(im,f'sub{n:02d}',u,10*(1-u))
     return im,g
