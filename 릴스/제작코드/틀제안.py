@@ -1,4 +1,4 @@
-"""릴스 틀 제안 6차: 질문형 표지, 기획 노트, A 각주형 중간 표시, 주황 점, 텍스트 로고."""
+"""릴스 틀 제안 7차: 질문형 표지, 기획 노트, A 각주형 중간 표시, 주황 점, 텍스트 로고."""
 import sys,os,base64,subprocess,re
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import importlib; m=importlib.import_module('틀비교')
@@ -15,7 +15,7 @@ def head(mark): # 고정 제목, 얇은 선, 주황 점과 번호
         b+=f'<circle cx="80" cy="437" r="17" fill="{O}"/>'+(m.T(116,455,50,n)+m.T(204,455,50,t) if n else m.T(116,455,50,t))
     return b
 def cover(im,y):
-    b=m.img(m.b64(im))+m.grad(0,545,.6)+f'<g transform="translate(64 335) scale(.52)">{m.LOGO}</g>'
+    b=m.img(m.b64(im))+m.grad(0,545,.6)
     for i,(t,c) in enumerate((('사진 좀 그만',P),('찍어 달라는 카페',O))):
         b+=f'<rect x="64" y="{y+168*i}" width="{tw(t,124)+56:.0f}" height="168" fill="{c}"/>'+m.T(92,y+126+168*i,124,t,K)
     return b
@@ -39,7 +39,7 @@ F=[('훅','제목과 선만, 번호 없음',lambda:frame('NP_v001',.3,None,'사�
 ('05 BUZZ','주황 큰 숫자는 여기만',lambda:frame('NP_v001',4,None,'577만 뷰가 나와요',to,num='577만')),
 ('사심 한 줄','가운데 텍스트 로고로 끝',lambda:END)]
 W,H=3200,3480
-o=m.T(120,150,30,'사심 릴스 틀 제안 6차',O)+m.T(120,250,84,'질문형 표지 + 기획 노트, A 각주형',K)
+o=m.T(120,150,30,'사심 릴스 틀 제안 7차',O)+m.T(120,250,84,'질문형 표지 + 기획 노트, A 각주형',K)
 sign=m.crop(m.src('NP_v001',.3),(146,337,465),1080,1920)
 # 띠 밖으로 삐져나온 글자 조각을 옆 종이 결로 덮는다: (대상 x,y,w,h, 가져올 x,y)
 from PIL import Image,ImageChops,ImageDraw,ImageFilter
@@ -48,7 +48,7 @@ for x,y,w,h,sx,sy in ((735,1370,110,150,735,1180),(280,1610,200,130,150,1050),(4
     k=Image.new('L',(w,h),0); ImageDraw.Draw(k).rectangle((14,14,w-14,h-14),fill=255); k=k.filter(ImageFilter.GaussianBlur(7))
     k=ImageChops.multiply(k,edge.crop((x,y,x+w,y+h)).filter(ImageFilter.GaussianBlur(1.5)))
     sign.paste(sign.crop((sx,sy,sx+w,sy+h)),(x,y),k)
-o+=m.svg(cover(sign,1310),120,340,600)+m.T(120,1470,42,'표지. 안내문',K)+m.T(120,1524,30,'왼쪽 위에 작은 사심 로고',G,400)
+o+=m.svg(cover(sign,1310),120,340,600)+m.T(120,1470,42,'표지. 안내문',K)+m.T(120,1524,30,'로고 없이 안내문과 제목만',G,400)
 L=[('고정 제목','표지와 같은 문장. 왼쪽 위, 아래에 얇은 선 하나'),('중간 표시: A 각주형','영어 이름. INTRO, HISTORY, PRODUCT, CULTURE, BUZZ'),('하단 자막 띠','베이지 띠 한 줄, 가운데. 110px 아래로 옮김'),('주황 점','자세히 볼 곳에 한 화면에 하나씩. 지름 120px에서 70px로'),('큰 숫자','577만에서 한 번만'),('끝 화면','위 틀 없이 사심 한 줄과 텍스트 로고, 모두 가운데')]
 o+=m.T(860,400,54,'화면 부품',K)
 for i,(a,b) in enumerate(L): o+=m.T(860,520+i*165,42,a,O)+m.T(860,580+i*165,38,b,K,400)
