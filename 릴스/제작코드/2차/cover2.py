@@ -17,6 +17,7 @@ for x,y,w,h,sx,sy in ((735,1370,110,150,735,1180),(280,1610,200,130,150,1050),(4
     k=ImageChops.multiply(k,edge.crop((x,y,x+w,y+h)).filter(ImageFilter.GaussianBlur(1.5))); sign.paste(sign.crop((sx,sy,sx+w,sy+h)),(x,y),k)
 b=m.img(m.b64(sign))+m.grad(0,545,.6)
 for i,(t,c) in enumerate((('사진 좀 그만',P),('찍어 달라는 카페',O))): b+=f'<rect x="64" y="{1310+168*i}" width="{tw(t,124)+56:.0f}" height="168" fill="{c}"/>'+m.T(92,1436+168*i,124,t,K)
+b=b.replace('<rect x="64" y="1310"',m.grad(1500,420,.7,up=True)+'<rect x="64" y="1310"',1)+f'<g transform="translate(70 1712) scale(.36)">{m.LOGO}</g>' # 하단 작은 텍스트 로고
 open('v2/cov.html','w').write(f'<meta charset=utf8><style>@font-face{{font-family:S;font-weight:700;src:url(file://{S}fonts/S700.ttf)}}body{{margin:0}}svg{{display:block}}</style><svg width="1080" height="1920" viewBox="0 0 1080 1920">{b}</svg>')
 open('v2/cov.js','w').write("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+__dirname+'/cov.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/../v2/cov.png'});await b.close()})()")
 subprocess.run(['node','v2/cov.js'],check=True); Image.open('v2/cov.png').convert('RGB').save('/home/user/JAY/릴스/릴리베이커리/릴리베이커리_표지.jpg',quality=95)
